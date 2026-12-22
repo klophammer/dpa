@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Админка</title>
+<style>body{font:16px/1.5 sans-serif;max-width:560px;margin:auto;padding:20px;background:#fff;color:#000}input,button{font:inherit;padding:10px;margin:4px 0;width:100%;box-sizing:border-box;border:1px solid #ccc;background:#fff;color:#000}article{border:1px solid #ddd;padding:12px;margin:16px 0}img{max-width:140px;display:block}[hidden]{display:none}</style></head><body>
+<h1>Админка</h1><p id="msg" role="status"></p>
+<div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Пароль"><button id="in">Войти</button></div>
+<div id="panel" hidden><button id="add">Добавить вещь</button><div id="list"></div><button id="out">Выйти</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
+const db=SUPABASE_URL&&SUPABASE_KEY?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+function el(tag,props){return Object.assign(document.createElement(tag),props)}
+function done(r){const ok=!r.error&&r.data&&r.data.length;say(ok?'Сохранено.':'Не получилось: '+(r.error?r.error.message:'нет прав на изменение'));return ok}
+async function load(){
+  const {data,error}=await db.from('products').select().order('id');
+  if(error)return say(error.message);
+  $('list').replaceChildren(...data.map(p=>{
+    const c=el('article'), img=el('img',{src:p.photo||'',hidden:!p.photo});
+    const title=el('input',{value:p.title,placeholder:'Название'});
+    const price=el('input',{type:'number',min:0,value:p.price,placeholder:'Цена, ₽'});
+    const sizes=el('input',{value:p.sizes,placeholder:'Размеры через запятую'});
+    const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});
+    const save=el('button',{textContent:'Сохранить'}), del=el('button',{textContent:'Удалить'});
+    save.onclick=async()=>{
+      say('Сохраняю…');
+      let photo=p.photo;const f=file.files[0];
+      if(f){const path=Date.now()+'.'+f.type.split('/')[1];
+        const up=await db.storage.from('photos').upload(path,f);
+        if(up.error)return say('Фото не загрузилось: '+up.error.message);
+        photo=db.storage.from('photos').getPublicUrl(path).data.publicUrl}
+      const r=await db.from('products').update({title:title.value,price:Math.round(+price.value)||0,sizes:sizes.value,photo}).eq('id',p.id).select();
+      if(done(r)){p.photo=photo;img.src=photo;img.hidden=!photo;file.value=''}
+    };
+    del.onclick=async()=>{if(confirm('Удалить «'+p.title+'»?')&&done(await db.from('products').delete().eq('id',p.id).select()))c.remove()};
+    c.append(img,title,price,sizes,file,save,del);return c;
+  }));
+}
+function show(session){$('login').hidden=!!session;$('panel').hidden=!session;if(session)load()}
+$('in').onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});if(error)return say('Неверный email или пароль.');say('');show(data.session)};
+$('out').onclick=async()=>{await db.auth.signOut();show(null)};
+$('add').onclick=async()=>{if(done(await db.from('products').insert({title:'Новая вещь'}).select()))load()};
+if(db)db.auth.getSession().then(r=>show(r.data.session));
+else{say('Сначала заполните config.js.');$('login').hidden=true}
+</script></body></html>

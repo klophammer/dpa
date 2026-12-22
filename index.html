@@ -44,6 +44,7 @@ input{font:inherit;padding:8px;border:1px solid #ccc;width:100%;background:#fff;
 <section class="hero"><h1 data-name></h1><a class="btn" href="#shop">Смотреть коллекцию</a></section>
 <section id="shop"><h2>Первый дроп</h2><div class="grid" id="grid"></div></section>
 <footer><span data-name></span>, 2026</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id), rub=v=>v.toLocaleString('ru-RU')+' ₽';
@@ -52,15 +53,21 @@ function el(tag,text,props){const e=document.createElement(tag);if(text)e.textCo
 document.title=SHOP.name;
 document.querySelectorAll('[data-name]').forEach(e=>e.textContent=SHOP.name);
 document.querySelectorAll('[data-short]').forEach(e=>e.textContent=SHOP.short);
-$('grid').append(...SHOP.products.map(p=>{
+function show(products){
+$('grid').replaceChildren(...products.map(p=>{
   const c=el('article','',{className:'card'}), pic=el('div','',{className:'pic'});
   if(p.photo) pic.append(el('img','',{src:p.photo,alt:p.title})); else pic.textContent=SHOP.short;
   const s=el('select','',{ariaLabel:'Размер'});
-  p.sizes.forEach(x=>s.append(el('option',x)));
-  const b=el('button','В корзину');b.onclick=()=>{cart.push({title:p.title,price:p.price,size:s.value});draw()};
-  c.append(pic,el('h3',p.title),el('p',rub(p.price)),s,b);
+  p.sizes.split(',').forEach(x=>s.append(el('option',x.trim())));
+  const btn=el('button','В корзину');btn.onclick=()=>{cart.push({title:p.title,price:p.price,size:s.value});draw()};
+  c.append(pic,el('h3',p.title),el('p',rub(p.price)),s,btn);
   return c;
 }));
+}
+if(SUPABASE_URL&&SUPABASE_KEY){
+  supabase.createClient(SUPABASE_URL,SUPABASE_KEY).from('products').select().order('id')
+    .then(({data,error})=>{if(error)$('grid').textContent='Не удалось загрузить товары. Обновите страницу.';else show(data)});
+}else $('grid').textContent='Коллекция скоро появится.';
 function draw(){
   $('n').textContent=cart.length;
   if(!cart.length){$('list').textContent='Пока пусто. Выберите вещь из коллекции.';return}

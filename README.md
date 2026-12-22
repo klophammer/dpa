@@ -1,3 +1,3 @@
 # Demons Posted Around
 
-Цены, названия и фото меняются в config.js. Фото кладите в папку images.
+Админка: /admin.html. Настройка базы: setup.sql, ключи: config.js.
