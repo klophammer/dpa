@@ -25,12 +25,21 @@ article button:last-child{border-color:transparent;color:#a00}
 article button:last-child:hover{background:#a00;color:#fff}
 #msg{text-align:center;min-height:1.5em}
 [hidden]{display:none!important}
+.layout{display:flex;align-items:flex-start}
+main{flex:1;min-width:0}
+aside{width:300px;flex:none;display:flex;flex-direction:column;gap:14px;padding:24px 16px;border-right:1px solid #e5e5e5;text-align:center}
+aside h2{font-weight:300;font-size:15px;text-transform:uppercase;letter-spacing:.14em;margin:0}
+.row{display:flex;gap:6px;margin-bottom:8px}
+.row input{border-color:transparent;text-align:center;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.row button{width:auto}
+select{font:inherit;padding:12px;border:1px solid #ddd;background:#fff;color:#000}
+@media(max-width:800px){.layout{display:block}aside{width:auto;border-right:0;border-bottom:1px solid #e5e5e5}}
 </style></head><body>
 <header><span class="logo">DPA</span><a href="./">На сайт</a></header>
-<main><h1>Админка</h1><p id="msg" role="status"></p>
+<div class="layout"><aside id="side" hidden><h2>Разделы меню</h2><div id="cats"></div><button id="addcat">Добавить раздел</button></aside><main><h1>Админка</h1><p id="msg" role="status"></p>
 <div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Пароль"><button id="in">Войти</button></div>
 <div id="panel" hidden><button id="add">Добавить вещь</button><div id="list"></div><button id="out">Выйти</button></div>
-</main>
+</main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -38,7 +47,22 @@ const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
 const db=SUPABASE_URL&&SUPABASE_KEY?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 function el(tag,props){return Object.assign(document.createElement(tag),props)}
 function done(r){const ok=!r.error&&r.data&&r.data.length;say(ok?'Сохранено.':'Не получилось: '+(r.error?r.error.message:'нет прав на изменение'));return ok}
+let cats=[];
+function fill(s,value){s.replaceChildren(new Option('Без раздела',''),...cats.map(c=>new Option(c.title,c.id)));s.value=value||''}
+async function loadCats(){
+  const {data,error}=await db.from('categories').select().order('id');
+  if(error)return say('Разделы не загрузились. Запустите categories.sql в Supabase.');
+  cats=data;
+  $('cats').replaceChildren(...data.map(c=>{
+    const row=el('div',{className:'row'}), name=el('input',{value:c.title,ariaLabel:'Название раздела'}), x=el('button',{textContent:'×',ariaLabel:'Удалить раздел'});
+    name.onchange=async()=>{if(done(await db.from('categories').update({title:name.value}).eq('id',c.id).select()))loadCats()};
+    x.onclick=async()=>{if(confirm('Удалить раздел «'+c.title+'»? Вещи останутся.')&&done(await db.from('categories').delete().eq('id',c.id).select()))loadCats()};
+    row.append(name,x);return row;
+  }));
+  document.querySelectorAll('select').forEach(s=>fill(s,s.value));
+}
 async function load(){
+  await loadCats();
   const {data,error}=await db.from('products').select().order('id');
   if(error)return say(error.message);
   $('list').replaceChildren(...data.map(p=>{
@@ -47,6 +71,7 @@ async function load(){
     const price=el('input',{type:'number',min:0,value:p.price,placeholder:'Цена, ₽'});
     const sizes=el('input',{value:p.sizes,placeholder:'Размеры через запятую'});
     const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});
+    const cat=el('select',{ariaLabel:'Раздел'});fill(cat,p.category_id);
     const save=el('button',{textContent:'Сохранить'}), del=el('button',{textContent:'Удалить'});
     save.onclick=async()=>{
       say('Сохраняю…');
@@ -55,16 +80,17 @@ async function load(){
         const up=await db.storage.from('photos').upload(path,f);
         if(up.error)return say('Фото не загрузилось: '+up.error.message);
         photo=db.storage.from('photos').getPublicUrl(path).data.publicUrl}
-      const r=await db.from('products').update({title:title.value,price:Math.round(+price.value)||0,sizes:sizes.value,photo}).eq('id',p.id).select();
+      const r=await db.from('products').update({title:title.value,price:Math.round(+price.value)||0,sizes:sizes.value,photo,category_id:cat.value?+cat.value:null}).eq('id',p.id).select();
       if(done(r)){p.photo=photo;img.src=photo;img.hidden=!photo;file.value=''}
     };
     del.onclick=async()=>{if(confirm('Удалить «'+p.title+'»?')&&done(await db.from('products').delete().eq('id',p.id).select()))c.remove()};
-    c.append(img,title,price,sizes,file,save,del);return c;
+    c.append(img,title,price,sizes,cat,file,save,del);return c;
   }));
 }
-function show(session){$('login').hidden=!!session;$('panel').hidden=!session;if(session)load()}
+function show(session){$('login').hidden=!!session;$('panel').hidden=!session;$('side').hidden=!session;if(session)load()}
 $('in').onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});if(error)return say('Неверный email или пароль.');say('');show(data.session)};
 $('out').onclick=async()=>{await db.auth.signOut();show(null)};
+$('addcat').onclick=async()=>{if(done(await db.from('categories').insert({title:'Новый раздел'}).select()))loadCats()};
 $('add').onclick=async()=>{if(done(await db.from('products').insert({title:'Новая вещь'}).select()))load()};
 if(db)db.auth.getSession().then(r=>show(r.data.session));
 else{say('Сначала заполните config.js.');$('login').hidden=true}
