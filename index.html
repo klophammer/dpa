@@ -60,11 +60,13 @@ header{justify-items:center}
 .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .card{overflow-wrap:anywhere}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.top{display:flex;justify-content:center;padding:40px 16px 0;font-size:14px;letter-spacing:.14em;line-height:1.6}
+@media(max-width:800px){.top{position:absolute;top:18px;right:12px;padding:0;font-size:12px;letter-spacing:.04em}}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
 <main>
-<section class="hero"><h1 data-name></h1><a class="btn" href="#shop" id="go">Смотреть коллекцию</a></section>
+<div class="top"><a id="brand" href="#" data-name></a></div>
 <section id="shop"><h2 id="heading">Первый дроп</h2><div class="grid" id="grid"></div></section>
 <section>by Kirill Khulberg, 2026</section>
 </main></div>
@@ -146,6 +148,7 @@ function route(){
   if(isCart)drawCart();
   if(sub)scrollTo(0,0);else if(h==='#shop')$('shop').scrollIntoView();
 }
+$('brand').onclick=()=>{category=null;home();scrollTo(0,0)};
 $('clear').onclick=()=>{cart=[];drawCart()};
 $('order').onclick=async()=>{
   const nick=typeof ORDER_TELEGRAM==='string'?ORDER_TELEGRAM.replace('@',''):'';
