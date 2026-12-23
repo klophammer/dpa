@@ -37,6 +37,12 @@ header{text-align:center;padding:28px 16px;display:grid;gap:14px;text-transform:
 .row>span:nth-child(2){flex:1 1 180px}
 #total{text-align:right;font-size:24px;margin:32px 0}
 @media(max-width:800px){.layout{display:block}aside{position:static;height:auto;gap:12px;padding:64px 16px 20px}#menu{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 18px}#cartlink{position:fixed;top:12px;left:12px;background:#fff;padding:6px 10px;z-index:5}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{width:auto;min-width:52px;padding:10px 14px;border:1px solid #000;border-radius:99px;background:#fff;color:#000}
+.chips button[aria-pressed=true]{background:#000;color:#fff}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.thumbs button{width:72px;height:90px;padding:2px;border:1px solid #ddd;background:#fff;color:#000}
+.thumbs img{width:100%;height:100%;object-fit:contain}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
@@ -47,7 +53,7 @@ header{text-align:center;padding:28px 16px;display:grid;gap:14px;text-transform:
 </main></div>
 <div id="page" hidden>
 <header><a href="#" data-name></a><a href="#cart">Корзина <span data-count>0</span></a></header>
-<div class="product" id="product"><div class="pic" id="photo"></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
+<div class="product" id="product"><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><div class="chips" id="size" role="group" aria-label="Размер"></div><button id="add">В корзину</button></div></div></div>
 <div id="cart"><h2>Корзина</h2><div id="items"></div><p id="total"></p>
 <div class="buy" id="actions"><button id="clear">Очистить корзину</button><input id="promo" placeholder="Промо-код (если есть)"><button id="order" class="dark">Оформить заказ</button></div><p id="note" role="status"></p></div>
 </div>
@@ -59,7 +65,7 @@ function el(tag,text,props){const e=document.createElement(tag);if(text)e.textCo
 let products=[], cats=[], category=null, loaded=false, cart=[];
 try{const saved=JSON.parse(localStorage.getItem('cart'));if(Array.isArray(saved))cart=saved}catch(e){}
 const find=id=>products.find(p=>String(p.id)===String(id));
-const sizes=p=>p.sizes.split(',').map(x=>x.trim());
+const sizes=p=>p.sizes.split(',').map(x=>x.trim()).filter(Boolean);
 const pic=p=>p.photo?el('img','',{src:p.photo,alt:p.title}):el('span',SHOP.short);
 function store(){
   try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}
@@ -83,7 +89,7 @@ function home(){
   }));
 }
 function drawCart(){
-  if(loaded)cart=cart.filter(i=>find(i.id));
+  if(loaded)cart=cart.filter(i=>find(i.id)&&sizes(find(i.id)).includes(i.size));
   store();
   const rows=cart.filter(i=>find(i.id));
   $('items').replaceChildren(...rows.map(i=>{
@@ -103,9 +109,21 @@ function route(){
   $('home').hidden=sub;$('page').hidden=!sub;$('cart').hidden=!isCart;$('product').hidden=!p;$('note').textContent='';
   if(p){
     $('photo').replaceChildren(pic(p));$('title').textContent=p.title;$('desc').textContent=p.description||'';$('price').textContent=rub(p.price);
-    $('size').replaceChildren(...sizes(p).map(s=>el('option',s)));$('add').textContent='В корзину';
+    const list=p.photos&&p.photos.length?p.photos:(p.photo?[p.photo]:[]);
+    $('thumbs').replaceChildren(...(list.length>1?list:[]).map((src,n)=>{
+      const b=el('button','',{ariaLabel:'Фото '+(n+1)});b.append(el('img','',{src,alt:''}));
+      b.onclick=()=>$('photo').replaceChildren(el('img','',{src,alt:p.title}));return b;
+    }));
+    const stock=sizes(p);let size=stock.length===1?stock[0]:'';
+    $('size').replaceChildren(...stock.map(s=>{
+      const b=el('button',s,{ariaPressed:String(s===size)});
+      b.onclick=()=>{size=s;[...$('size').children].forEach(x=>x.ariaPressed=String(x===b));$('add').textContent='В корзину'};
+      return b;
+    }));
+    $('add').disabled=!stock.length;$('add').textContent=stock.length?'В корзину':'Нет в наличии';
     $('add').onclick=()=>{
-      const size=$('size').value, i=cart.find(x=>x.id===p.id&&x.size===size);
+      if(!size){$('add').textContent='Выберите размер';return}
+      const i=cart.find(x=>x.id===p.id&&x.size===size);
       if(i)i.qty++;else cart.push({id:p.id,size,qty:1});
       store();$('add').textContent='Добавлено';
     };
