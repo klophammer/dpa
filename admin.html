@@ -2,12 +2,12 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <title>Админка</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Italiana&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Italiana&family=Cormorant+Garamond:wght@400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#000;font:300 16px/1.5 Jost,sans-serif}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 5vw;border-bottom:1px solid #e5e5e5}
-.logo{font:36px/1 Italiana,serif;letter-spacing:.22em;border-block:1px solid;padding:6px 0}
+.logo{font:36px/1 Italiana,'Cormorant Garamond',serif;letter-spacing:.22em;border-block:1px solid;padding:6px 0}
 header a{color:#000;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
 main{max-width:1100px;margin:auto;padding:24px 5vw}
 h1{font-weight:300;text-transform:uppercase;letter-spacing:.14em;text-align:center}
@@ -34,8 +34,10 @@ aside h2{font-weight:300;font-size:15px;text-transform:uppercase;letter-spacing:
 .row button{width:auto}
 select{font:inherit;padding:12px;border:1px solid #ddd;background:#fff;color:#000}
 @media(max-width:800px){.layout{display:block}aside{width:auto;border-right:0;border-bottom:1px solid #e5e5e5}}
+*{font-family:'Courier New',Courier,monospace!important;font-weight:700!important}
+textarea{width:100%;padding:12px;border:1px solid #ddd;resize:vertical}
 </style></head><body>
-<header><span class="logo">DPA</span><a href="./">На сайт</a></header>
+<header><span class="logo" id="brand">DPA</span><a href="./">На сайт</a></header>
 <div class="layout"><aside id="side" hidden><h2>Разделы меню</h2><div id="cats"></div><button id="addcat">Добавить раздел</button></aside><main><h1>Админка</h1><p id="msg" role="status"></p>
 <div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Пароль"><button id="in">Войти</button></div>
 <div id="panel" hidden><button id="add">Добавить вещь</button><div id="list"></div><button id="out">Выйти</button></div>
@@ -43,6 +45,7 @@ select{font:inherit;padding:12px;border:1px solid #ddd;background:#fff;color:#00
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
+document.getElementById('brand').textContent=SHOP.short;
 const $=id=>document.getElementById(id), say=t=>$('msg').textContent=t;
 const db=SUPABASE_URL&&SUPABASE_KEY?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 function el(tag,props){return Object.assign(document.createElement(tag),props)}
@@ -72,6 +75,7 @@ async function load(){
     const sizes=el('input',{value:p.sizes,placeholder:'Размеры через запятую'});
     const file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});
     const cat=el('select',{ariaLabel:'Раздел'});fill(cat,p.category_id);
+    const desc=el('textarea',{value:p.description||'',rows:6,placeholder:'Состав изделия, каждый пункт с новой строки'});
     const save=el('button',{textContent:'Сохранить'}), del=el('button',{textContent:'Удалить'});
     save.onclick=async()=>{
       say('Сохраняю…');
@@ -80,11 +84,11 @@ async function load(){
         const up=await db.storage.from('photos').upload(path,f);
         if(up.error)return say('Фото не загрузилось: '+up.error.message);
         photo=db.storage.from('photos').getPublicUrl(path).data.publicUrl}
-      const r=await db.from('products').update({title:title.value,price:Math.round(+price.value)||0,sizes:sizes.value,photo,category_id:cat.value?+cat.value:null}).eq('id',p.id).select();
+      const r=await db.from('products').update({title:title.value,price:Math.round(+price.value)||0,sizes:sizes.value,photo,description:desc.value,category_id:cat.value?+cat.value:null}).eq('id',p.id).select();
       if(done(r)){p.photo=photo;img.src=photo;img.hidden=!photo;file.value=''}
     };
     del.onclick=async()=>{if(confirm('Удалить «'+p.title+'»?')&&done(await db.from('products').delete().eq('id',p.id).select()))c.remove()};
-    c.append(img,title,price,sizes,cat,file,save,del);return c;
+    c.append(img,title,price,sizes,desc,cat,file,save,del);return c;
   }));
 }
 function show(session){$('login').hidden=!!session;$('panel').hidden=!session;$('side').hidden=!session;if(session)load()}

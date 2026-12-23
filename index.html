@@ -1,110 +1,134 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
-<title>Demons Posted Around</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Italiana&display=swap" rel="stylesheet">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
+<title>Кирилл Хульберг</title>
 <style>
-:root{--bg:#fff;--ink:#000;--paper:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:var(--bg);color:var(--ink);font:300 16px/1.6 Jost,sans-serif}
-h1,h2,h3,.logo{font-family:Jost,sans-serif;font-weight:300;line-height:1.1;text-transform:uppercase;letter-spacing:.08em}
-a{color:inherit;text-decoration:none}
-nav,section,footer{padding:20px 5vw}
-nav{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #e5e5e5}
-nav div{display:flex;gap:20px}
-.logo{font-family:Italiana,serif;font-size:36px;letter-spacing:.22em;line-height:1;padding:6px 0;border-block:1px solid}
-summary{cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}
-#list{position:absolute;right:5vw;top:100%;z-index:5;width:min(360px,90vw);max-height:60vh;overflow:auto;background:#fff;border:1px solid #ccc;padding:20px}
-#list p{margin-bottom:12px}
-.hero{min-height:75vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:24px;padding-block:48px}
-.hero .btn{align-self:center}
-h1{font-size:clamp(34px,7vw,96px)}
-h2{font-size:clamp(28px,5vw,60px);margin-bottom:28px}
-button,.btn{font:400 15px Jost,sans-serif;border:1px solid;background:none;color:inherit;padding:12px 20px;cursor:pointer;align-self:flex-start}
-button:hover,.btn:hover{background:var(--ink);color:var(--bg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px}
-.card{background:var(--paper);display:flex;flex-direction:column;gap:10px}
-.pic{aspect-ratio:4/5;border:1px solid #e5e5e5;display:grid;place-items:center;font:300 40px Jost,sans-serif;letter-spacing:.2em;overflow:hidden}
-.pic img{width:100%;height:100%;object-fit:cover}
-h3{font-size:17px}
-select{font:inherit;padding:8px;background:var(--paper);color:var(--ink);border:1px solid #ccc}
-footer{border-top:1px solid #e5e5e5}
-input{font:inherit;padding:8px;border:1px solid #ccc;width:100%;background:#fff;color:#000}
-#tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-#tools input{max-width:280px}
+*{box-sizing:border-box;margin:0;font-family:'Courier New',Courier,monospace;font-weight:700}
+body{background:#fff;color:#000;font-size:16px;line-height:1.6}
 [hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{text-transform:uppercase;letter-spacing:.08em;line-height:1.2}
+h1{font-size:clamp(30px,5vw,72px)}
+h2{margin-bottom:28px}
+h3{font-size:16px}
 .layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
-aside{display:flex;flex-direction:column;align-items:center;gap:22px;padding:32px 16px;border-right:1px solid #e5e5e5;text-align:center;text-transform:uppercase;letter-spacing:.14em;font-size:14px}
-aside button{border:0;align-self:center;padding:4px;text-transform:uppercase;letter-spacing:.14em;font-weight:300}
-aside button:hover{background:none;color:#000;text-decoration:underline}
-aside button[aria-current]{text-decoration:underline}
-#menu{display:flex;flex-direction:column;gap:22px;margin-top:24px}
-aside details{width:100%}
-aside #list{position:static;width:100%;margin-top:12px;text-transform:none;letter-spacing:0}
-@media(max-width:800px){.layout{display:block}aside{border-right:0;border-bottom:1px solid #e5e5e5;padding:20px 5vw;gap:12px}#menu{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:4px}}
-</style>
-</head>
-<body>
-<div class="layout"><aside><a class="logo" href="./" data-short></a>
-<details><summary>Корзина (<span id="n">0</span>)</summary><div id="list">Пока пусто.</div></details>
-<div id="menu"></div></aside><main>
-<section class="hero"><h1 data-name></h1><a class="btn" href="#shop">Смотреть коллекцию</a></section>
-<section id="shop"><h2>Первый дроп</h2><div class="grid" id="grid"></div></section>
-<footer><span data-name></span>, 2026</footer>
+aside{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px 16px;text-transform:uppercase;letter-spacing:.14em;text-align:center;font-size:14px}
+#menu{display:flex;flex-direction:column;gap:22px}
+#menu button{border:0;padding:4px;background:none}
+#menu button:hover,#menu [aria-current]{text-decoration:underline}
+button,select,input{font-size:15px;border:1px solid #000;border-radius:0;background:#fff;color:#000;padding:12px 16px}
+button{cursor:pointer}
+.dark{background:#000;color:#fff}
+section{padding:40px 5vw}
+.hero{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:32px;text-align:center}
+.btn{border:1px solid;padding:12px 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:32px}
+.card{display:flex;flex-direction:column;gap:10px;text-align:center}
+.pic{display:grid;place-items:center;aspect-ratio:4/5;font-size:40px}
+img{width:100%;height:100%;object-fit:contain;min-height:0}
+header{text-align:center;padding:28px 16px;display:grid;gap:14px;text-transform:uppercase;letter-spacing:.14em}
+.product{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:24px 5vw}
+.product>div{flex:1 1 320px;max-width:560px;display:flex;flex-direction:column;gap:24px}
+#desc{white-space:pre-line;text-transform:uppercase;letter-spacing:.08em;font-size:14px}
+.buy{display:flex;flex-wrap:wrap;gap:16px}.buy>*{flex:1}
+#cart{max-width:1000px;margin:auto;padding:24px 16px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px 0}
+.row img{width:110px;height:130px}
+.row>span:nth-child(2){flex:1 1 180px}
+#total{text-align:right;font-size:24px;margin:32px 0}
+@media(max-width:800px){.layout{display:block}aside{position:static;height:auto;gap:12px;padding:64px 16px 20px}#menu{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 18px}#cartlink{position:fixed;top:12px;left:12px;background:#fff;padding:6px 10px;z-index:5}}
+</style></head><body>
+<div class="layout" id="home">
+<aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
+<main>
+<section class="hero"><h1 data-name></h1><a class="btn" href="#shop" id="go">Смотреть коллекцию</a></section>
+<section id="shop"><h2 id="heading">Первый дроп</h2><div class="grid" id="grid"></div></section>
+<section><span data-name></span>, 2026</section>
 </main></div>
+<div id="page" hidden>
+<header><a href="#" data-name></a><a href="#cart">Корзина <span data-count>0</span></a></header>
+<div class="product" id="product"><div class="pic" id="photo"></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
+<div id="cart"><h2>Корзина</h2><div id="items"></div><p id="total"></p>
+<div class="buy" id="actions"><button id="clear">Очистить корзину</button><input id="promo" placeholder="Промо-код (если есть)"><button id="order" class="dark">Оформить заказ</button></div><p id="note" role="status"></p></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const $=id=>document.getElementById(id), rub=v=>v.toLocaleString('ru-RU')+' ₽';
-let cart=[];
+const $=id=>document.getElementById(id), rub=v=>v.toLocaleString('ru-RU')+' руб.';
 function el(tag,text,props){const e=document.createElement(tag);if(text)e.textContent=text;Object.assign(e,props);return e}
+let products=[], cats=[], category=null, loaded=false, cart=[];
+try{const saved=JSON.parse(localStorage.getItem('cart'));if(Array.isArray(saved))cart=saved}catch(e){}
+const find=id=>products.find(p=>String(p.id)===String(id));
+const sizes=p=>p.sizes.split(',').map(x=>x.trim());
+const pic=p=>p.photo?el('img','',{src:p.photo,alt:p.title}):el('span',SHOP.short);
+function store(){
+  try{localStorage.setItem('cart',JSON.stringify(cart))}catch(e){}
+  const n=cart.reduce((s,i)=>s+i.qty,0);
+  document.querySelectorAll('[data-count]').forEach(e=>e.textContent=n);
+}
+function home(){
+  const list=products.filter(p=>!category||p.category_id===category.id);
+  $('heading').textContent=category?category.title:'Первый дроп';
+  $('grid').replaceChildren(...list.map(p=>{
+    const a=el('a','',{className:'card',href:'#p/'+p.id}), box=el('div','',{className:'pic'});
+    box.append(pic(p));a.append(box,el('h3',p.title),el('p',rub(p.price)));return a;
+  }));
+  if(loaded&&!list.length)$('grid').textContent='Пока пусто.';
+  $('menu').replaceChildren(...[null,...cats].map(c=>{
+    const b=el('button',c?c.title:'Вся коллекция');
+    b.style.textTransform='uppercase';
+    if((c&&c.id)===(category&&category.id))b.setAttribute('aria-current','true');
+    b.onclick=()=>{category=c;home();$('shop').scrollIntoView()};
+    return b;
+  }));
+}
+function drawCart(){
+  if(loaded)cart=cart.filter(i=>find(i.id));
+  store();
+  const rows=cart.filter(i=>find(i.id));
+  $('items').replaceChildren(...rows.map(i=>{
+    const p=find(i.id), row=el('div','',{className:'row'}), q=el('select','',{ariaLabel:'Количество'}), x=el('button','×',{ariaLabel:'Убрать'}), img=el('span');
+    img.append(pic(p));
+    for(let n=1;n<=Math.max(10,i.qty);n++)q.append(el('option',n));
+    q.value=i.qty;q.onchange=()=>{i.qty=+q.value;drawCart()};
+    x.onclick=()=>{cart.splice(cart.indexOf(i),1);drawCart()};
+    row.append(img,el('span',p.title+' ('+i.size+')'),q,el('span',rub(p.price*i.qty)),x);return row;
+  }));
+  if(!rows.length)$('items').textContent=loaded?'Корзина пуста.':'Загружаю…';
+  $('total').textContent=rows.length?'Итого: '+rub(rows.reduce((s,i)=>s+find(i.id).price*i.qty,0)):'';
+  $('actions').hidden=!rows.length;
+}
+function route(){
+  const h=location.hash, isCart=h==='#cart', p=h.startsWith('#p/')?find(h.slice(3)):null, sub=isCart||h.startsWith('#p/');
+  $('home').hidden=sub;$('page').hidden=!sub;$('cart').hidden=!isCart;$('product').hidden=!p;$('note').textContent='';
+  if(p){
+    $('photo').replaceChildren(pic(p));$('title').textContent=p.title;$('desc').textContent=p.description||'';$('price').textContent=rub(p.price);
+    $('size').replaceChildren(...sizes(p).map(s=>el('option',s)));$('add').textContent='В корзину';
+    $('add').onclick=()=>{
+      const size=$('size').value, i=cart.find(x=>x.id===p.id&&x.size===size);
+      if(i)i.qty++;else cart.push({id:p.id,size,qty:1});
+      store();$('add').textContent='Добавлено';
+    };
+  }
+  if(isCart)drawCart();
+  if(sub)scrollTo(0,0);else if(h==='#shop')$('shop').scrollIntoView();
+}
+$('clear').onclick=()=>{cart=[];drawCart()};
+$('order').onclick=async()=>{
+  const nick=typeof ORDER_TELEGRAM==='string'?ORDER_TELEGRAM.replace('@',''):'';
+  if(!nick){$('note').textContent='Оформление заказов скоро заработает.';return}
+  const text='Заказ:\n'+cart.map(i=>find(i.id).title+' ('+i.size+') × '+i.qty).join('\n')+'\n'+$('total').textContent+($('promo').value?'\nПромокод: '+$('promo').value:'');
+  window.open('https://t.me/'+nick+'?text='+encodeURIComponent(text),'_blank');
+};
 document.title=SHOP.name;
 document.querySelectorAll('[data-name]').forEach(e=>e.textContent=SHOP.name);
-document.querySelectorAll('[data-short]').forEach(e=>e.textContent=SHOP.short);
-function show(products){
-$('grid').replaceChildren(...products.map(p=>{
-  const c=el('article','',{className:'card'}), pic=el('div','',{className:'pic'});
-  if(p.photo) pic.append(el('img','',{src:p.photo,alt:p.title})); else pic.textContent=SHOP.short;
-  const s=el('select','',{ariaLabel:'Размер'});
-  p.sizes.split(',').forEach(x=>s.append(el('option',x.trim())));
-  const btn=el('button','В корзину');btn.onclick=()=>{cart.push({title:p.title,price:p.price,size:s.value});draw()};
-  c.append(pic,el('h3',p.title),el('p',rub(p.price)),s,btn);
-  return c;
-}));
-}
+addEventListener('hashchange',route);
+store();home();route();
 if(SUPABASE_URL&&SUPABASE_KEY){
   const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   Promise.all([db.from('products').select().order('id'),db.from('categories').select().order('id')]).then(([p,c])=>{
     if(p.error){$('grid').textContent='Не удалось загрузить товары. Обновите страницу.';return}
-    const head=document.querySelector('#shop h2'), first=head.textContent;
-    const items=[{id:null,title:'Вся коллекция'},...(c.data||[])].map(cat=>{
-      const item=el('button',cat.title);
-      item.onclick=()=>{
-        items.forEach(x=>x.removeAttribute('aria-current'));item.setAttribute('aria-current','true');
-        head.textContent=cat.id?cat.title:first;
-        const found=p.data.filter(x=>!cat.id||x.category_id===cat.id);
-        show(found);if(!found.length)$('grid').textContent='В этом разделе пока пусто.';
-        $('shop').scrollIntoView();
-      };
-      return item;
-    });
-    $('menu').replaceChildren(...items);show(p.data);
+    products=p.data;cats=c.data||[];loaded=true;home();route();
   });
-}else $('grid').textContent='Коллекция скоро появится.';
-function draw(){
-  $('n').textContent=cart.length;
-  if(!cart.length){$('list').textContent='Пока пусто. Выберите вещь из коллекции.';return}
-  $('list').replaceChildren(...cart.map((p,i)=>{
-    const row=el('p',`${p.title}, ${p.size}, ${rub(p.price)} `), b=el('button','Убрать');
-    b.onclick=()=>{cart.splice(i,1);draw()};row.append(b);return row}),
-    el('h3','Итого: '+rub(cart.reduce((s,p)=>s+p.price,0))));
 }
-</script>
-</body>
-</html>
+</script></body></html>
