@@ -56,13 +56,14 @@ aside{height:calc(100vh / .8)}
 @media(max-width:800px){aside{height:auto}}
 .close{position:fixed;top:16px;right:16px;width:48px;height:48px;display:grid;place-items:center;font-size:32px;line-height:1;border:1px solid;background:#fff;z-index:5}
 [data-name]{text-transform:none}
+header{justify-items:center}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
 <main>
 <section class="hero"><h1 data-name></h1><a class="btn" href="#shop" id="go">Смотреть коллекцию</a></section>
 <section id="shop"><h2 id="heading">Первый дроп</h2><div class="grid" id="grid"></div></section>
-<section><span data-name></span>, 2026</section>
+<section>by Kirill Khulberg, 2026</section>
 </main></div>
 <div id="page" hidden>
 <header><a href="#" data-name></a><a href="#cart">Корзина <span data-count>0</span></a></header>
