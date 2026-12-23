@@ -64,22 +64,15 @@ header{justify-items:center}
 @media(max-width:800px){.top{position:absolute;top:18px;right:12px;padding:0;font-size:12px;letter-spacing:.04em}}
 main,#page:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh / .8)}
 .foot{margin-top:auto;text-align:center}
-.layout{grid-template-columns:minmax(0,1fr) 300px}
-aside{order:2;gap:28px}
-#brand{font-size:22px}
-#heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#shop{padding:40px 2vw}
-#shop .grid{gap:64px 24px}
-#up{position:fixed;right:32px;bottom:32px;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:#333;color:#fff;font-size:28px}
-@media(max-width:800px){.layout{grid-template-columns:none}aside{order:0;gap:12px;padding-top:24px}#shop .grid{gap:32px 12px}#up{right:16px;bottom:16px;width:48px;height:48px}}
 </style></head><body>
 <div class="layout" id="home">
-<aside><a id="brand" href="#" data-short></a><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
+<aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
 <main>
+<div class="top"><a id="brand" href="#" data-short></a></div>
 
 <section id="shop"><h2 id="heading">Первый дроп</h2><div class="grid" id="grid"></div></section>
 <section class="foot">by Kirill Khulberg, 2026</section>
-</main><button id="up" aria-label="Наверх" hidden>↑</button></div>
+</main></div>
 <div id="page" hidden>
 <header><a href="#" data-short></a><a href="#cart">Корзина <span data-count>0</span></a></header>
 <div class="product" id="product"><a class="close" href="#shop" aria-label="Закрыть">×</a><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
@@ -160,8 +153,6 @@ function route(){
   if(sub)scrollTo(0,0);else if(h==='#shop')$('shop').scrollIntoView();
 }
 $('brand').onclick=()=>{category=null;home();scrollTo(0,0)};
-$('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
-addEventListener('scroll',()=>{$('up').hidden=scrollY<300});
 $('clear').onclick=()=>{cart=[];drawCart()};
 $('order').onclick=async()=>{
   const nick=typeof ORDER_TELEGRAM==='string'?ORDER_TELEGRAM.replace('@',''):'';
