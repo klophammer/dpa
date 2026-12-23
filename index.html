@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
-<title>Кирилл Хульберг</title>
+<title>DPA by Kirill Khulberg</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:'Courier New',Courier,monospace;font-weight:700}
 body{background:#fff;color:#666;font-size:16px;line-height:1.6}
@@ -54,6 +54,8 @@ aside{height:calc(100vh / .8)}
 #actions{justify-content:center}
 #actions>*{flex:0 1 260px}
 @media(max-width:800px){aside{height:auto}}
+.close{position:fixed;top:16px;right:16px;width:48px;height:48px;display:grid;place-items:center;font-size:32px;line-height:1;border:1px solid;background:#fff;z-index:5}
+[data-name]{text-transform:none}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
@@ -64,7 +66,7 @@ aside{height:calc(100vh / .8)}
 </main></div>
 <div id="page" hidden>
 <header><a href="#" data-name></a><a href="#cart">Корзина <span data-count>0</span></a></header>
-<div class="product" id="product"><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
+<div class="product" id="product"><a class="close" href="#shop" aria-label="Закрыть">×</a><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
 <div id="cart"><h2>Корзина</h2><div id="items"></div><p id="total"></p>
 <div class="buy" id="actions"><button id="clear">Очистить корзину</button><input id="promo" placeholder="Промо-код (если есть)"><button id="order" class="dark">Оформить заказ</button></div><p id="note" role="status"></p></div>
 </div>
