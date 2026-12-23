@@ -43,6 +43,8 @@ header{text-align:center;padding:28px 16px;display:grid;gap:14px;text-transform:
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .thumbs button{width:72px;height:90px;padding:2px;border:1px solid #ddd;background:#fff;color:#000}
 .thumbs img{width:100%;height:100%;object-fit:contain}
+.buy select,.buy button{height:52px;min-width:220px}
+.buy select{cursor:pointer}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
@@ -53,7 +55,7 @@ header{text-align:center;padding:28px 16px;display:grid;gap:14px;text-transform:
 </main></div>
 <div id="page" hidden>
 <header><a href="#" data-name></a><a href="#cart">Корзина <span data-count>0</span></a></header>
-<div class="product" id="product"><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><div class="chips" id="size" role="group" aria-label="Размер"></div><button id="add">В корзину</button></div></div></div>
+<div class="product" id="product"><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
 <div id="cart"><h2>Корзина</h2><div id="items"></div><p id="total"></p>
 <div class="buy" id="actions"><button id="clear">Очистить корзину</button><input id="promo" placeholder="Промо-код (если есть)"><button id="order" class="dark">Оформить заказ</button></div><p id="note" role="status"></p></div>
 </div>
@@ -114,16 +116,14 @@ function route(){
       const b=el('button','',{ariaLabel:'Фото '+(n+1)});b.append(el('img','',{src,alt:''}));
       b.onclick=()=>$('photo').replaceChildren(el('img','',{src,alt:p.title}));return b;
     }));
-    const stock=sizes(p);let size=stock.length===1?stock[0]:'';
-    $('size').replaceChildren(...stock.map(s=>{
-      const b=el('button',s,{ariaPressed:String(s===size)});
-      b.onclick=()=>{size=s;[...$('size').children].forEach(x=>x.ariaPressed=String(x===b));$('add').textContent='В корзину'};
-      return b;
-    }));
+    const stock=sizes(p);
+    const all=stock.includes('Один размер')?stock:[...new Set([...(stock.includes('XS')?['XS']:[]),'S','M','L','XL','XXL',...stock])];
+    $('size').replaceChildren(...all.map(s=>el('option',stock.includes(s)?s:s+' - нет в наличии',{value:s,disabled:!stock.includes(s)})));
+    $('size').value=stock.length?all.find(s=>stock.includes(s)):'';
+    $('size').onchange=()=>{$('add').textContent='В корзину'};
     $('add').disabled=!stock.length;$('add').textContent=stock.length?'В корзину':'Нет в наличии';
     $('add').onclick=()=>{
-      if(!size){$('add').textContent='Выберите размер';return}
-      const i=cart.find(x=>x.id===p.id&&x.size===size);
+      const size=$('size').value, i=cart.find(x=>x.id===p.id&&x.size===size);
       if(i)i.qty++;else cart.push({id:p.id,size,qty:1});
       store();$('add').textContent='Добавлено';
     };
