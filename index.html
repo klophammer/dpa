@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="favicon.png?v=3"><link rel="apple-touch-icon" href="favicon.png?v=3">
-<title>DPA by Kirill Khulberg</title>
+<title>DA</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:'Courier New',Courier,monospace;font-weight:700}
 body{background:#fff;color:#666;font-size:16px;line-height:1.6}
@@ -64,6 +64,7 @@ header{justify-items:center}
 @media(max-width:800px){.top{position:absolute;top:18px;right:12px;padding:0;font-size:12px;letter-spacing:.04em}}
 main,#page:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh / .8)}
 .foot{margin-top:auto;text-align:center}
+#shop .grid,#shop h2{max-width:900px;margin-left:auto;margin-right:auto}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
@@ -159,7 +160,7 @@ $('order').onclick=async()=>{
   const text='Заказ:\n'+cart.map(i=>find(i.id).title+' ('+i.size+') × '+i.qty).join('\n')+'\n'+$('total').textContent+($('promo').value?'\nПромокод: '+$('promo').value:'');
   window.open('https://t.me/'+nick+'?text='+encodeURIComponent(text),'_blank');
 };
-document.title=SHOP.name;
+document.title='DA';
 document.querySelectorAll('[data-short]').forEach(e=>e.textContent=SHOP.short);
 document.querySelectorAll('[data-name]').forEach(e=>e.textContent=SHOP.name);
 addEventListener('hashchange',route);
