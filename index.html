@@ -62,19 +62,22 @@ header{justify-items:center}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
 .top{display:flex;justify-content:center;padding:40px 16px 0;font-size:14px;letter-spacing:.14em;line-height:1.6}
 @media(max-width:800px){.top{position:absolute;top:18px;right:12px;padding:0;font-size:12px;letter-spacing:.04em}}
+main,#page:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh / .8)}
+.foot{margin-top:auto;text-align:center}
 </style></head><body>
 <div class="layout" id="home">
 <aside><a id="cartlink" href="#cart">Корзина (<span data-count>0</span>)</a><div id="menu"></div></aside>
 <main>
-<div class="top"><a id="brand" href="#" data-name></a></div>
+<div class="top"><a id="brand" href="#" data-short></a></div>
 <section id="shop"><h2 id="heading">Первый дроп</h2><div class="grid" id="grid"></div></section>
-<section>by Kirill Khulberg, 2026</section>
+<section class="foot">by Kirill Khulberg, 2026</section>
 </main></div>
 <div id="page" hidden>
-<header><a href="#" data-name></a><a href="#cart">Корзина <span data-count>0</span></a></header>
+<header><a href="#" data-short></a><a href="#cart">Корзина <span data-count>0</span></a></header>
 <div class="product" id="product"><a class="close" href="#shop" aria-label="Закрыть">×</a><div><div class="pic" id="photo"></div><div class="thumbs" id="thumbs"></div></div><div><h2 id="title"></h2><p id="desc"></p><h2 id="price"></h2><div class="buy"><select id="size" aria-label="Размер"></select><button id="add">В корзину</button></div></div></div>
 <div id="cart"><h2>Корзина</h2><div id="items"></div><p id="total"></p>
 <div class="buy" id="actions"><button id="clear">Очистить корзину</button><input id="promo" placeholder="Промо-код (если есть)"><button id="order" class="dark">Оформить заказ</button></div><p id="note" role="status"></p></div>
+<section class="foot">by Kirill Khulberg, 2026</section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -157,6 +160,7 @@ $('order').onclick=async()=>{
   window.open('https://t.me/'+nick+'?text='+encodeURIComponent(text),'_blank');
 };
 document.title=SHOP.name;
+document.querySelectorAll('[data-short]').forEach(e=>e.textContent=SHOP.short);
 document.querySelectorAll('[data-name]').forEach(e=>e.textContent=SHOP.name);
 addEventListener('hashchange',route);
 store();home();route();
